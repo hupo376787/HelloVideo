@@ -1,0 +1,225 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="HelloVideo.App"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <SolidColorBrush x:Key="SliderThumbBackground" Color="White" />
+      <GridLength x:Key="SliderPreContentMargin">8</GridLength>
+      <GridLength x:Key="SliderPostContentMargin">8</GridLength>
+      <StreamGeometry x:Key="PlayIcon">M 6,3 L 20,12 L 6,21 Z</StreamGeometry>
+      <StreamGeometry x:Key="PauseIcon">M 5,3 H 10 V 21 H 5 Z M 14,3 H 19 V 21 H 14 Z</StreamGeometry>
+      <StreamGeometry x:Key="PreviousIcon">M 3,4 H 6 V 20 H 3 Z M 21,4 L 8,12 L 21,20 Z</StreamGeometry>
+      <StreamGeometry x:Key="NextIcon">M 18,4 H 21 V 20 H 18 Z M 3,4 L 16,12 L 3,20 Z</StreamGeometry>
+      <StreamGeometry x:Key="OpenIcon">M 2,5 H 9 L 11,7 H 22 V 9 H 5 L 2,19 Z M 6,11 H 24 L 20,21 H 2 Z</StreamGeometry>
+      <StreamGeometry x:Key="ListIcon">M 2,4 H 5 V 7 H 2 Z M 8,4 H 22 V 7 H 8 Z M 2,11 H 5 V 14 H 2 Z M 8,11 H 22 V 14 H 8 Z M 2,18 H 5 V 21 H 2 Z M 8,18 H 22 V 21 H 8 Z</StreamGeometry>
+      <StreamGeometry x:Key="VolumeIcon">M 2,9 H 6 L 12,4 V 20 L 6,15 H 2 Z M 15,7 L 17,6 Q 22,12 17,18 L 15,17 Q 19,12 15,7 Z M 19,3 L 21,2 Q 29,12 21,22 L 19,21 Q 26,12 19,3 Z</StreamGeometry>
+      <StreamGeometry x:Key="MuteIcon">M 2,9 H 6 L 12,4 V 20 L 6,15 H 2 Z M 16,7 L 23,14 L 21,16 L 14,9 Z M 21,7 L 23,9 L 16,16 L 14,14 Z</StreamGeometry>
+      <StreamGeometry x:Key="FullscreenIcon">M 2,2 H 10 V 5 H 5 V 10 H 2 Z M 14,2 H 22 V 10 H 19 V 5 H 14 Z M 2,14 H 5 V 19 H 10 V 22 H 2 Z M 19,14 H 22 V 22 H 14 V 19 H 19 Z</StreamGeometry>
+      <StreamGeometry x:Key="CloseIcon">M 5,3 L 12,10 L 19,3 L 21,5 L 14,12 L 21,19 L 19,21 L 12,14 L 5,21 L 3,19 L 10,12 L 3,5 Z</StreamGeometry>
+      <StreamGeometry x:Key="MinimizeIcon">M 3,11 H 21 V 13 H 3 Z</StreamGeometry>
+      <StreamGeometry x:Key="MaximizeIcon">F0 M 3,3 H 21 V 21 H 3 Z M 5,5 V 19 H 19 V 5 Z</StreamGeometry>
+      <StreamGeometry x:Key="SettingsIcon">F0 M 10,1 H 14 L 15,5 L 19,4 L 22,8 L 19,11 L 22,14 L 20,18 L 16,18 L 14,23 H 10 L 8,19 L 4,20 L 1,16 L 4,12 L 1,9 L 3,5 L 8,5 Z M 16,12 A 4,4 0 1 0 8,12 A 4,4 0 1 0 16,12 Z</StreamGeometry>
+      <StreamGeometry x:Key="PinIcon">M 8,2 H 16 V 4 H 15 V 10 L 19,14 V 16 H 13 V 22 H 11 V 16 H 5 V 14 L 9,10 V 4 H 8 Z</StreamGeometry>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="WindowBrush" Color="#F5F6F8" />
+          <SolidColorBrush x:Key="WindowTintBrush" Color="#BFF5F6F8" />
+          <SolidColorBrush x:Key="EmptyCanvasBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="GlassBaseBrush" Color="#08FFFFFF" />
+          <SolidColorBrush x:Key="GlassStrokeBrush" Color="#D9FFFFFF" />
+          <BoxShadows x:Key="GlassShadow">0 8 32 0 #120C2346</BoxShadows>
+          <Color x:Key="GlassTintColor">#F4F7FC</Color>
+          <Color x:Key="GlassFallbackColor">#E7ECF3</Color>
+          <x:Double x:Key="GlassTintOpacity">0.20</x:Double>
+          <x:Double x:Key="GlassMaterialOpacity">0.16</x:Double>
+          <LinearGradientBrush x:Key="GlassSheenBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#10FFFFFF" Offset="0" />
+            <GradientStop Color="#08FFFFFF" Offset="0.5" />
+            <GradientStop Color="#0D8FA5C4" Offset="1" />
+          </LinearGradientBrush>
+          <SolidColorBrush x:Key="PanelBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="PanelBorderBrush" Color="#D8DCE3" />
+          <SolidColorBrush x:Key="TextBrush" Color="#18202C" />
+          <SolidColorBrush x:Key="MutedTextBrush" Color="#556171" />
+          <SolidColorBrush x:Key="OverlayBrush" Color="#F0F7F8FA" />
+          <SolidColorBrush x:Key="ButtonBrush" Color="#A64B5B72" />
+          <SolidColorBrush x:Key="ButtonHoverBrush" Color="#D94B5B72" />
+          <SolidColorBrush x:Key="SelectionBrush" Color="#D5E5FF" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="WindowBrush" Color="#101114" />
+          <SolidColorBrush x:Key="WindowTintBrush" Color="#CC101114" />
+          <SolidColorBrush x:Key="EmptyCanvasBrush" Color="#101114" />
+          <SolidColorBrush x:Key="GlassBaseBrush" Color="#08101520" />
+          <SolidColorBrush x:Key="GlassStrokeBrush" Color="#30FFFFFF" />
+          <BoxShadows x:Key="GlassShadow">0 8 32 0 #38000000</BoxShadows>
+          <Color x:Key="GlassTintColor">#202B3D</Color>
+          <Color x:Key="GlassFallbackColor">#242B37</Color>
+          <x:Double x:Key="GlassTintOpacity">0.18</x:Double>
+          <x:Double x:Key="GlassMaterialOpacity">0.18</x:Double>
+          <LinearGradientBrush x:Key="GlassSheenBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#0BFFFFFF" Offset="0" />
+            <GradientStop Color="#03FFFFFF" Offset="0.5" />
+            <GradientStop Color="#14101828" Offset="1" />
+          </LinearGradientBrush>
+          <SolidColorBrush x:Key="PanelBrush" Color="#191B20" />
+          <SolidColorBrush x:Key="PanelBorderBrush" Color="#30343B" />
+          <SolidColorBrush x:Key="TextBrush" Color="#F2F2F2" />
+          <SolidColorBrush x:Key="MutedTextBrush" Color="#AFB6C2" />
+          <SolidColorBrush x:Key="OverlayBrush" Color="#EE181A1F" />
+          <SolidColorBrush x:Key="ButtonBrush" Color="#16FFFFFF" />
+          <SolidColorBrush x:Key="ButtonHoverBrush" Color="#30FFFFFF" />
+          <SolidColorBrush x:Key="SelectionBrush" Color="#394B69" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme />
+    <Style Selector="ContentControl.glassPanel">
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border CornerRadius="{TemplateBinding CornerRadius}"
+                  Background="{DynamicResource GlassBaseBrush}"
+                  BoxShadow="{DynamicResource GlassShadow}">
+            <Grid>
+              <ExperimentalAcrylicBorder Name="PanelGlass" CornerRadius="{TemplateBinding CornerRadius}"
+                                         IsHitTestVisible="False">
+                <ExperimentalAcrylicBorder.Material>
+                  <!-- One material per panel: each native window can have a
+                       different transparency compensation level. -->
+                  <ExperimentalAcrylicMaterial BackgroundSource="Digger"
+                      TintColor="{DynamicResource GlassTintColor}"
+                      FallbackColor="{DynamicResource GlassFallbackColor}"
+                      TintOpacity="{DynamicResource GlassTintOpacity}"
+                      MaterialOpacity="{DynamicResource GlassMaterialOpacity}" />
+                </ExperimentalAcrylicBorder.Material>
+              </ExperimentalAcrylicBorder>
+              <Border CornerRadius="{TemplateBinding CornerRadius}"
+                      Background="{DynamicResource GlassSheenBrush}"
+                      BorderThickness="0" IsHitTestVisible="False" />
+              <ContentPresenter Name="PART_ContentPresenter"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Stretch" />
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <!-- Application scope also styles VideoView's detached overlay window. -->
+    <Style Selector="Button.playerButton">
+      <Setter Property="MinWidth" Value="58" />
+      <Setter Property="Height" Value="36" />
+      <Setter Property="Padding" Value="12,5" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    </Style>
+    <Style Selector="Button.playerButton:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.playerButton.primary">
+      <Setter Property="Background" Value="#237CE5" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="Padding" Value="20,5" />
+      <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="Button.playerButton.primary:pointerover">
+      <Setter Property="Background" Value="#65A9F2" />
+    </Style>
+    <Style Selector="Button.playerButton.primary:pressed">
+      <Setter Property="Background" Value="#115CB5" />
+    </Style>
+    <Style Selector="Button.playerButton.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.playerButton.primary:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.playerButton.primary:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.iconButton">
+      <Setter Property="Width" Value="36" />
+      <Setter Property="Height" Value="36" />
+      <Setter Property="MinWidth" Value="36" />
+      <Setter Property="Padding" Value="8" />
+      <Setter Property="CornerRadius" Value="18" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.iconButton:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.iconButton PathIcon">
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="Effect"><DropShadowEffect Color="Black" BlurRadius="3" OffsetX="0" OffsetY="1" Opacity="0.65" /></Setter>
+    </Style>
+    <Style Selector="Button.iconButton.transport">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="18" />
+    </Style>
+    <Style Selector="Button.iconButton.chrome">
+      <Setter Property="Width" Value="32" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="MinWidth" Value="32" />
+      <Setter Property="CornerRadius" Value="16" />
+    </Style>
+    <Style Selector="Button.iconButton.pinned">
+      <Setter Property="Background" Value="#30FFFFFF" />
+    </Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SelectionBrush}" />
+    </Style>
+
+    <Style Selector="Slider"><Setter Property="Foreground" Value="White" /><Setter Property="Background" Value="#50FFFFFF" /></Style>
+    <Style Selector="ContentControl.cinemaPanel">
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      <Setter Property="Template"><ControlTemplate>
+        <Border CornerRadius="{TemplateBinding CornerRadius}" Background="Transparent">
+          <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Padding="{TemplateBinding Padding}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+        </Border>
+      </ControlTemplate></Setter>
+    </Style>
+    <Style Selector="Button.iconButton, Button.playerButton">
+      <Setter Property="Template"><ControlTemplate>
+        <Grid Background="Transparent">
+          <Border Name="ButtonBackground" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" IsHitTestVisible="False" />
+          <ExperimentalAcrylicBorder Name="HoverGlass" CornerRadius="{TemplateBinding CornerRadius}" Opacity="0" IsHitTestVisible="False">
+            <ExperimentalAcrylicBorder.Material><ExperimentalAcrylicMaterial BackgroundSource="Digger" TintColor="#FFFFFF" TintOpacity="0.45" MaterialOpacity="0.20" FallbackColor="#40FFFFFF" /></ExperimentalAcrylicBorder.Material>
+          </ExperimentalAcrylicBorder>
+          <Border Name="HoverWhite" Background="#30FFFFFF" CornerRadius="{TemplateBinding CornerRadius}" Opacity="0" IsHitTestVisible="False" />
+          <ContentPresenter Name="PART_ContentPresenter" CornerRadius="{TemplateBinding CornerRadius}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" Padding="{TemplateBinding Padding}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Foreground="{TemplateBinding Foreground}" />
+        </Grid>
+      </ControlTemplate></Setter>
+    </Style>
+    <Style Selector="Button.iconButton:pointerover /template/ ExperimentalAcrylicBorder#HoverGlass, Button.iconButton:focus-visible /template/ ExperimentalAcrylicBorder#HoverGlass, Button.iconButton:pressed /template/ ExperimentalAcrylicBorder#HoverGlass, Button.playerButton:pointerover /template/ ExperimentalAcrylicBorder#HoverGlass, Button.playerButton:focus-visible /template/ ExperimentalAcrylicBorder#HoverGlass">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Button.iconButton:pointerover /template/ Border#HoverWhite, Button.playerButton:pointerover /template/ Border#HoverWhite">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Slider.cinemaSeek">
+      <Setter Property="Template"><ControlTemplate>
+        <Grid Background="Transparent">
+          <Border Height="4" CornerRadius="2" Background="#55FFFFFF" VerticalAlignment="Center" />
+          <ProgressBar Height="4" VerticalAlignment="Center" IsHitTestVisible="False" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value}" Foreground="#DCFFFFFF">
+            <ProgressBar.Template><ControlTemplate><Panel Name="PART_Track"><Border Name="PART_Indicator" CornerRadius="2" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left" /></Panel></ControlTemplate></ProgressBar.Template>
+          </ProgressBar>
+        <Track Name="PART_Track" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value, Mode=TwoWay}" Orientation="Horizontal" IsDirectionReversed="{TemplateBinding IsDirectionReversed}" Height="20">
+          <Track.DecreaseButton><RepeatButton Name="PART_DecreaseButton" Focusable="False"><RepeatButton.Template><ControlTemplate><Border Height="4" CornerRadius="2" Background="#DCFFFFFF" VerticalAlignment="Center" /></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseButton>
+          <Track.IncreaseButton><RepeatButton Name="PART_IncreaseButton" Focusable="False"><RepeatButton.Template><ControlTemplate><Border Height="4" CornerRadius="2" Background="#55FFFFFF" VerticalAlignment="Center" /></ControlTemplate></RepeatButton.Template></RepeatButton></Track.IncreaseButton>
+          <Thumb Name="SeekThumb" Width="3" Height="12" CornerRadius="1.5"><Thumb.Template><ControlTemplate><Border CornerRadius="{TemplateBinding CornerRadius}" Background="White" /></ControlTemplate></Thumb.Template></Thumb>
+        </Track>
+        </Grid>
+      </ControlTemplate></Setter>
+    </Style>
+    <Style Selector="Slider.cinemaSeek:pointerover /template/ Thumb#SeekThumb">
+      <Setter Property="Width" Value="8" />
+      <Setter Property="Height" Value="18" />
+      <Setter Property="CornerRadius" Value="4" />
+    </Style>
+  </Application.Styles>
+</Application>

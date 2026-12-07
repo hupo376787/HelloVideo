@@ -1,0 +1,7 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="HelloVideo.Controls.BrandMark"
+             Width="80" Height="80"
+             IsHitTestVisible="False">
+  <Image Source="/Assets/HelloVideo.png" Stretch="Uniform" />
+</UserControl>

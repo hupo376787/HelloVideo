@@ -1,0 +1,232 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:models="clr-namespace:HelloVideo.Models"
+        xmlns:vm="clr-namespace:HelloVideo.ViewModels"
+        xmlns:controls="clr-namespace:HelloVideo.Controls"
+        x:Class="HelloVideo.MainWindow"
+        x:DataType="vm:PlayerViewModel"
+        mc:Ignorable="d"
+        Width="1180"
+        Height="720"
+        MinWidth="300"
+        MinHeight="200"
+        SystemDecorations="None"
+        TransparencyLevelHint="None"
+        TransparencyBackgroundFallback="{DynamicResource WindowBrush}"
+        Background="{DynamicResource EmptyCanvasBrush}"
+        Foreground="{DynamicResource TextBrush}"
+        Title="{Binding WindowTitle}"
+        Icon="/Assets/HelloVideo.png"
+        DragDrop.AllowDrop="True">
+
+  <Grid x:Name="PlayerRoot" Background="{DynamicResource EmptyCanvasBrush}">
+      <Grid x:Name="VideoOverlay" ColumnDefinitions="*,Auto"
+            Background="#01000000"
+            DragDrop.AllowDrop="True"
+            PointerMoved="VideoOverlay_OnPointerMoved"
+            PointerPressed="VideoOverlay_OnPointerPressed">
+        <Grid.ContextMenu>
+          <ContextMenu>
+            <MenuItem Header="播放 / 暂停" Click="PlayPause_OnClick" />
+            <MenuItem Header="上一集" Click="Previous_OnClick" />
+            <MenuItem Header="下一集" Click="Next_OnClick" />
+            <Separator />
+            <MenuItem Header="打开文件…" Click="OpenFiles_OnClick" />
+            <MenuItem Header="显示 / 隐藏播放列表" Click="TogglePlaylist_OnClick" />
+            <MenuItem Header="全屏 / 退出全屏" Click="ToggleFullscreen_OnClick" />
+            <MenuItem Header="设置…" Click="ToggleSettings_OnClick" />
+            <MenuItem x:Name="ReturnHomeMenuItem" Header="返回主页" Click="ReturnHome_OnClick" />
+            <MenuItem x:Name="ExitMenuItem" Header="退出播放器" Click="Close_OnClick" />
+          </ContextMenu>
+        </Grid.ContextMenu>
+
+        <!-- At startup there is no native video surface. This canvas paints
+             the empty scene directly in the main window from its first frame. -->
+        <Border x:Name="EmptyCanvas" Grid.ColumnSpan="2" Background="{DynamicResource EmptyCanvasBrush}"
+                IsVisible="{Binding IsEmpty}" IsHitTestVisible="False" />
+
+        <Viewbox x:Name="EmptyViewbox" Margin="16,52,16,80" MaxWidth="400" MaxHeight="300" StretchDirection="DownOnly">
+        <StackPanel x:Name="EmptyState" IsVisible="{Binding IsEmpty}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Margin="0" Spacing="12">
+          <controls:BrandMark HorizontalAlignment="Center" />
+          <TextBlock Text="HelloVideo" FontSize="26" FontWeight="SemiBold"
+                     HorizontalAlignment="Center" Foreground="{DynamicResource TextBrush}" />
+          <TextBlock Text="打开或者拖入媒体文件以播放" FontSize="14"
+                     HorizontalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" />
+          <Button x:Name="OpenMediaButton" Content="打开媒体文件" Classes="playerButton primary" Margin="0,6,0,0"
+                  HorizontalAlignment="Center" Click="OpenFiles_OnClick" />
+        </StackPanel>
+        </Viewbox>
+
+        <Border x:Name="StatusNotice" Grid.ColumnSpan="2" HorizontalAlignment="Left"
+                VerticalAlignment="Bottom"
+                Margin="16,0,16,132"
+                Padding="14,7"
+                CornerRadius="4"
+                Background="{DynamicResource OverlayBrush}"
+                IsVisible="{Binding ShowStatus}"
+                IsHitTestVisible="False">
+          <TextBlock Text="{Binding StatusText}"
+                     Foreground="{DynamicResource TextBrush}"
+                     TextTrimming="CharacterEllipsis"
+                     MaxWidth="700" />
+        </Border>
+
+        <controls:NativeGlassPanel x:Name="TitleBar" UseBlur="{Binding UseFrostedBackground}" Grid.ColumnSpan="2" Height="44"
+                VerticalAlignment="Top" Margin="0" Padding="6,4" CornerRadius="0" IsVisible="{Binding ShowTitleBar}">
+          <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="2" Background="Transparent">
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding ShowTitleText}">
+              <Image Source="/Assets/HelloVideo.png" Width="22" Height="22" />
+              <TextBlock x:Name="TitleBrandLabel" Text="HelloVideo" Foreground="White" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
+            <Button x:Name="TitleSettingsButton" Grid.Column="1" Classes="iconButton chrome"
+                    ToolTip.Tip="设置" AutomationProperties.Name="设置" Click="ToggleSettings_OnClick">
+              <PathIcon Width="17" Height="17" Data="{StaticResource SettingsIcon}" />
+            </Button>
+            <Button x:Name="TitlePinButton" Grid.Column="2" Classes="iconButton chrome" Classes.pinned="{Binding IsPinned}"
+                    ToolTip.Tip="{Binding PinHint}" AutomationProperties.Name="{Binding PinHint}" Click="TogglePin_OnClick">
+              <Grid Width="16" Height="16">
+                <PathIcon x:Name="TitlePinIcon" Width="16" Height="16" VerticalAlignment="Center" Data="{StaticResource PinIcon}" />
+                <Ellipse Width="3" Height="3" Fill="White" VerticalAlignment="Bottom" Margin="0,0,0,-6" IsVisible="{Binding IsPinned}" />
+              </Grid>
+            </Button>
+            <Button x:Name="TitleMinimizeButton" Grid.Column="3" Classes="iconButton chrome" IsVisible="{Binding ShowWindowStateButtons}"
+                    ToolTip.Tip="最小化" AutomationProperties.Name="最小化" Click="Minimize_OnClick">
+              <PathIcon Width="15" Height="15" Data="{StaticResource MinimizeIcon}" />
+            </Button>
+            <Button x:Name="TitleMaximizeButton" Grid.Column="4" Classes="iconButton chrome" IsVisible="{Binding ShowWindowStateButtons}"
+                    ToolTip.Tip="最大化或还原" AutomationProperties.Name="最大化或还原" Click="Maximize_OnClick">
+              <PathIcon Width="14" Height="14" Data="{StaticResource MaximizeIcon}" />
+            </Button>
+            <Button x:Name="TitleCloseButton" Grid.Column="5" Classes="iconButton chrome" ToolTip.Tip="关闭播放器" AutomationProperties.Name="关闭播放器" Click="Close_OnClick">
+              <PathIcon Width="13" Height="13" Data="{StaticResource CloseIcon}" />
+            </Button>
+          </Grid>
+        </controls:NativeGlassPanel>
+
+        <controls:NativeGlassPanel x:Name="ControlBar" UseBlur="{Binding UseFrostedBackground}" Grid.ColumnSpan="2" Height="144"
+                VerticalAlignment="Bottom" Margin="14" Padding="12,10"
+                Opacity="{Binding ControlsOpacity}" IsHitTestVisible="{Binding ControlsInteractive}">
+          <controls:NativeGlassPanel.Transitions>
+            <Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.22" /></Transitions>
+          </controls:NativeGlassPanel.Transitions>
+          <Grid x:Name="ControlsLayout" RowDefinitions="Auto,Auto,Auto" VerticalAlignment="Center" RowSpacing="6">
+            <TextBlock x:Name="CompactCurrentItemLabel" Grid.Row="0" Margin="8,0,8,4"
+                       Text="{Binding CurrentItemName}" ToolTip.Tip="{Binding CurrentItemName}"
+                       IsVisible="{Binding ShowCompactFileName}" FontSize="16" Foreground="White"
+                       TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+            <Grid x:Name="PrimaryControlsRow" Grid.Row="2" Height="36" VerticalAlignment="Center" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
+              <Button x:Name="PlayPauseButton" Grid.Column="0" Classes="iconButton transport"
+                      ToolTip.Tip="{Binding PlayPauseText}" AutomationProperties.Name="{Binding PlayPauseText}"
+                      Click="PlayPause_OnClick">
+                <Grid Width="18" Height="18">
+                  <PathIcon Data="{StaticResource PlayIcon}" IsVisible="{Binding !IsPlaying}" />
+                  <PathIcon Data="{StaticResource PauseIcon}" IsVisible="{Binding IsPlaying}" />
+                </Grid>
+              </Button>
+              <TextBlock x:Name="CurrentTimeLabel" Grid.Column="1" Text="{Binding CurrentTime}" IsVisible="{Binding ShowTimeLabels}"
+                         VerticalAlignment="Center" Foreground="White" FontFeatures="tnum" />
+              <TextBlock x:Name="TotalTimeLabel" Grid.Column="3" Text="{Binding TotalTime}" IsVisible="{Binding ShowTimeLabels}"
+                         VerticalAlignment="Center" Foreground="White" FontFeatures="tnum" />
+            </Grid>
+              <Slider x:Name="SeekSlider" Grid.Row="1" Minimum="0" Maximum="1000" Classes="cinemaSeek" MinHeight="0" Height="20"
+                      Value="{Binding Progress, Mode=OneWay}" VerticalAlignment="Center" IsVisible="{Binding ShowSeek}" />
+            <Grid x:Name="SecondaryControlsRow" Grid.Row="0" Margin="0,0,0,4" ColumnDefinitions="Auto,Auto,Auto,*,Auto,76,Auto,Auto" ColumnSpacing="6"
+                  IsVisible="{Binding ShowSecondaryControls}">
+              <Button Grid.Column="0" Classes="iconButton" ToolTip.Tip="打开媒体文件" AutomationProperties.Name="打开媒体文件" Click="OpenFiles_OnClick">
+                <PathIcon Width="20" Height="18" Data="{StaticResource OpenIcon}" />
+              </Button>
+              <Button Grid.Column="1" Classes="iconButton" ToolTip.Tip="上一集" AutomationProperties.Name="上一集" Click="Previous_OnClick">
+                <PathIcon Width="17" Height="17" Data="{StaticResource PreviousIcon}" />
+              </Button>
+              <Button Grid.Column="2" Classes="iconButton" ToolTip.Tip="下一集" AutomationProperties.Name="下一集" Click="Next_OnClick">
+                <PathIcon Width="17" Height="17" Data="{StaticResource NextIcon}" />
+              </Button>
+              <TextBlock x:Name="CurrentItemLabel" Grid.Column="3" Margin="8,0" VerticalAlignment="Center" Text="{Binding CurrentItemName}" FontSize="20" FontWeight="SemiBold"
+                         TextTrimming="CharacterEllipsis" Foreground="White" />
+              <Button x:Name="MuteButton" Grid.Column="4" Classes="iconButton" ToolTip.Tip="{Binding VolumeHint}"
+                      AutomationProperties.Name="静音或恢复音量" Click="Mute_OnClick">
+                <Grid Width="19" Height="18">
+                  <PathIcon Data="{StaticResource VolumeIcon}" IsVisible="{Binding !IsMuted}" />
+                  <PathIcon Data="{StaticResource MuteIcon}" IsVisible="{Binding IsMuted}" />
+                </Grid>
+              </Button>
+              <Slider x:Name="VolumeSlider" Grid.Column="5" Minimum="0" Maximum="100" MinHeight="0" Height="36" ToolTip.Tip="{Binding VolumeHint}"
+                      Value="{Binding Volume, Mode=OneWay}" ValueChanged="VolumeSlider_OnValueChanged" VerticalAlignment="Center" />
+              <Button x:Name="PlaylistToggleButton" Grid.Column="6" Classes="iconButton"
+                      ToolTip.Tip="显示或隐藏播放列表" AutomationProperties.Name="显示或隐藏播放列表" Click="TogglePlaylist_OnClick">
+                <PathIcon Width="19" Height="19" Data="{StaticResource ListIcon}" />
+              </Button>
+              <Button x:Name="FullscreenButton" Grid.Column="7" Classes="iconButton" ToolTip.Tip="全屏或退出全屏" AutomationProperties.Name="全屏或退出全屏" Click="ToggleFullscreen_OnClick">
+                <PathIcon Width="18" Height="18" Data="{StaticResource FullscreenIcon}" />
+              </Button>
+            </Grid>
+          </Grid>
+        </controls:NativeGlassPanel>
+
+    <controls:NativeGlassPanel x:Name="PlaylistPanel" Grid.Column="1"
+            Width="260" Margin="0,56,14,138" IsVisible="{Binding ShowPlaylist}"
+            Opacity="{Binding ControlsOpacity}" IsHitTestVisible="{Binding ControlsInteractive}">
+      <controls:NativeGlassPanel.Transitions>
+        <Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.22" /></Transitions>
+      </controls:NativeGlassPanel.Transitions>
+      <Grid RowDefinitions="Auto,*,Auto">
+        <Grid Margin="16,16,12,12" ColumnDefinitions="*,Auto">
+          <TextBlock Text="播放列表" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button x:Name="PlaylistCloseButton" Grid.Column="1" Classes="iconButton"
+                  ToolTip.Tip="收起播放列表" AutomationProperties.Name="收起播放列表" Click="TogglePlaylist_OnClick">
+            <PathIcon Width="13" Height="13" Data="{StaticResource CloseIcon}" />
+          </Button>
+        </Grid>
+
+        <ListBox x:Name="PlaylistBox"
+                 Grid.Row="1"
+                 Margin="8,0"
+                 Background="Transparent" BorderThickness="0"
+                 ItemsSource="{Binding Playlist}"
+                 SelectionChanged="PlaylistBox_OnSelectionChanged">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="models:PlaylistItem">
+              <Grid Margin="8" RowDefinitions="Auto,Auto">
+                <TextBlock Text="{Binding Name}"
+                           FontSize="14"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Row="1"
+                           Margin="0,3,0,0"
+                           Text="{Binding Directory}"
+                           Foreground="{DynamicResource MutedTextBrush}"
+                           FontSize="11"
+                           TextTrimming="CharacterEllipsis" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <TextBlock Grid.Row="2"
+                   Margin="16,10,16,16"
+                   Text="可从文件管理器拖入一个或多个文件"
+                   Foreground="{DynamicResource MutedTextBrush}"
+                   FontSize="12"
+                   TextWrapping="Wrap" />
+      </Grid>
+    </controls:NativeGlassPanel>
+        <controls:NativeGlassPanel x:Name="VolumeHud" UseBlur="{Binding UseFrostedBackground}" Grid.ColumnSpan="2" Width="74" Height="240" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,24,0" Padding="14" IsVisible="{Binding IsVolumeHudVisible}">
+          <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+            <TextBlock x:Name="VolumeHudLabel" Text="{Binding VolumeLabel}" Foreground="White" HorizontalAlignment="Center" />
+            <Slider x:Name="HudVolumeSlider" Grid.Row="1" Orientation="Vertical" Minimum="0" Maximum="100" Value="{Binding Volume, Mode=OneWay}" ValueChanged="HudVolume_OnValueChanged" />
+            <PathIcon Grid.Row="2" Data="{StaticResource VolumeIcon}" Width="20" Height="20" Foreground="White" />
+          </Grid>
+        </controls:NativeGlassPanel>
+        <Border x:Name="BottomProgressPanel" Grid.ColumnSpan="2" Height="2" VerticalAlignment="Top"
+                HorizontalAlignment="Left" IsVisible="{Binding ShowBottomProgress}" IsHitTestVisible="True">
+          <ProgressBar x:Name="BottomEdgeProgress" Minimum="0" Maximum="1000" MinHeight="0" Height="2"
+                       Value="{Binding Progress}" Foreground="White" Background="#50FFFFFF">
+            <ProgressBar.Template><ControlTemplate><Border Background="{TemplateBinding Background}"><Panel x:Name="PART_Track"><Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left" /></Panel></Border></ControlTemplate></ProgressBar.Template>
+          </ProgressBar>
+        </Border>
+      </Grid>
+  </Grid>
+</Window>

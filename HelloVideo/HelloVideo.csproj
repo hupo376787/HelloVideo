@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <AssemblyName>HelloVideo</AssemblyName>
+    <RootNamespace>HelloVideo</RootNamespace>
+    <Product>HelloVideo</Product>
+    <Title>HelloVideo</Title>
+    <ApplicationIcon>Assets/HelloVideo.ico</ApplicationIcon>
+    <NativeVlcPlatform Condition="'$(RuntimeIdentifier)' != ''">$([System.String]::Copy('$(RuntimeIdentifier)').Split('-')[0])</NativeVlcPlatform>
+    <NativeVlcPlatform Condition="'$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOsPlatform('Windows'))">win</NativeVlcPlatform>
+    <NativeVlcPlatform Condition="'$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOsPlatform('OSX'))">osx</NativeVlcPlatform>
+    <NativeVlcPlatform Condition="'$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOsPlatform('Linux'))">linux</NativeVlcPlatform>
+    <ApplicationManifest Condition="$([MSBuild]::IsOsPlatform('Windows'))">app.manifest</ApplicationManifest>
+    <PublishTrimmed>false</PublishTrimmed>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(NativeVlcPlatform)' == 'win' and '$(RuntimeIdentifier)' != ''">
+    <VlcWindowsX64Enabled>false</VlcWindowsX64Enabled>
+    <VlcWindowsX86Enabled>false</VlcWindowsX86Enabled>
+    <VlcWindowsArm64Enabled>false</VlcWindowsArm64Enabled>
+    <VlcWindowsX64Enabled Condition="'$(RuntimeIdentifier)' == 'win-x64'">true</VlcWindowsX64Enabled>
+    <VlcWindowsX86Enabled Condition="'$(RuntimeIdentifier)' == 'win-x86'">true</VlcWindowsX86Enabled>
+    <VlcWindowsArm64Enabled Condition="'$(RuntimeIdentifier)' == 'win-arm64'">true</VlcWindowsArm64Enabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/**" />
+    <None Update="Assets/HelloVideo.png;Assets/HelloVideo.ico;Assets/HelloVideo.icns;Assets/HelloVideo.svg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.13" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.13" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.13" />
+    <PackageReference Include="LibVLCSharp.Avalonia" Version="3.10.2" />
+    <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.24"
+                      Condition="'$(NativeVlcPlatform)' == 'win'" />
+    <PackageReference Include="VideoLAN.LibVLC.Mac" Version="3.1.3.2"
+                      Condition="'$(NativeVlcPlatform)' == 'osx'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="tests/**/*.cs" />
+    <Compile Remove="tools/**/*.cs" />
+    <InternalsVisibleTo Include="HelloVideo.Tests" />
+  </ItemGroup>
+  <Target Name="PrepareVlcPluginCache" AfterTargets="Build" Condition="$([MSBuild]::IsOsPlatform('Windows')) and '$(NativeVlcPlatform)' == 'win' and '$(DesignTimeBuild)' != 'true'">
+    <Exec Command="dotnet run --project &quot;$(MSBuildProjectDirectory)/tools/VlcCacheBuilder/VlcCacheBuilder.csproj&quot; -c Release -p:RestoreConfigFile=&quot;$(MSBuildProjectDirectory)/tools/VlcCacheBuilder/NuGet.Config&quot; -p:NuGetAudit=false -p:UseSharedCompilation=false -- &quot;$(TargetDir)libvlc&quot;" />
+  </Target>
+  <Target Name="PublishVlcPluginCache" AfterTargets="Publish">
+    <ItemGroup><VlcGeneratedCache Include="$(TargetDir)libvlc/**/plugins.dat;$(TargetDir)libvlc/**/hellovideo-cache.json" /></ItemGroup>
+    <Copy SourceFiles="@(VlcGeneratedCache)" DestinationFiles="@(VlcGeneratedCache->'$(PublishDir)libvlc/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

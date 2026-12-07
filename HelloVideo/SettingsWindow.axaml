@@ -1,0 +1,80 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:HelloVideo.ViewModels"
+        x:Class="HelloVideo.SettingsWindow" x:DataType="vm:PlayerViewModel"
+        Title="设置 — HelloVideo" Icon="/Assets/HelloVideo.png"
+        Width="520" Height="600" MinWidth="300" MinHeight="200" CanResize="False"
+        SystemDecorations="None" ShowInTaskbar="False"
+        WindowStartupLocation="Manual" Background="Transparent"
+        TransparencyLevelHint="AcrylicBlur,Blur,Transparent"
+        TransparencyBackgroundFallback="{DynamicResource WindowBrush}"
+        Foreground="{DynamicResource TextBrush}">
+  <ContentControl x:Name="SettingsGlass" Classes="glassPanel" CornerRadius="10" Padding="16">
+    <Grid RowDefinitions="Auto,*" RowSpacing="16">
+      <Grid x:Name="SettingsDragHeader" Background="Transparent" ColumnDefinitions="*,Auto">
+        <TextBlock Text="设置" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <Button x:Name="SettingsCloseButton" Grid.Column="1" Classes="iconButton" ToolTip.Tip="关闭设置"
+                AutomationProperties.Name="关闭设置" Click="CloseSettings_OnClick">
+          <PathIcon Width="13" Height="13" Data="{StaticResource CloseIcon}" />
+        </Button>
+      </Grid>
+      <ScrollViewer x:Name="SettingsScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="16">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <TextBlock Text="主题" FontSize="15" VerticalAlignment="Center" />
+                <ComboBox x:Name="ThemeSelector" Grid.Column="1" Width="156" SelectedIndex="{Binding ThemeMode, Mode=TwoWay}"
+                          AutomationProperties.Name="主题">
+                  <ComboBoxItem Content="跟随系统" /><ComboBoxItem Content="亮色" /><ComboBoxItem Content="暗色" />
+                </ComboBox>
+              </Grid>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <TextBlock Text="简洁控制面板" FontSize="15" VerticalAlignment="Center" />
+                <ToggleSwitch x:Name="CompactControlsSwitch" Grid.Column="1" IsChecked="{Binding UseCompactControls, Mode=TwoWay}"
+                              OnContent="开" OffContent="关" AutomationProperties.Name="简洁控制面板" />
+              </Grid>
+              <TextBlock Text="开启后仅显示播放按钮、时间和进度条。
+其他功能可通过顶部悬停栏或右键菜单使用。"
+                         Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" MaxWidth="292" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <TextBlock Text="磨砂背景开关" FontSize="15" VerticalAlignment="Center" />
+                <ToggleSwitch x:Name="FrostedBackgroundSwitch" Grid.Column="1" IsChecked="{Binding UseFrostedBackground, Mode=TwoWay}"
+                              OnContent="开" OffContent="关" AutomationProperties.Name="磨砂背景开关" />
+              </Grid>
+              <TextBlock Text="控制底部控制栏、右侧音量和顶部标题栏的磨砂背景。关闭后背景透明。"
+                         Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" MaxWidth="440" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <TextBlock Text="智能去除黑边" FontSize="15" VerticalAlignment="Center" />
+                <ToggleSwitch x:Name="FillWindowSwitch" Grid.Column="1" IsChecked="{Binding UseFillWindow, Mode=TwoWay}"
+                              OnContent="开" OffContent="关" AutomationProperties.Name="智能去除黑边" />
+              </Grid>
+              <TextBlock Text="等比放大填满当前窗口，裁去超出部分，窗口大小不变。关闭后完整显示画面。"
+                         Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" MaxWidth="440" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <TextBlock Text="记住文件播放进度" FontSize="15" VerticalAlignment="Center" />
+                <ToggleSwitch x:Name="RememberProgressSwitch" Grid.Column="1" IsChecked="{Binding RememberPlaybackProgress, Mode=TwoWay}"
+                              OnContent="开" OffContent="关" AutomationProperties.Name="记住文件播放进度" />
+              </Grid>
+              <TextBlock Text="重新打开本地视频时，从上次位置继续；播放完毕后从头开始。关闭后新打开的文件从头播放。"
+                         Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" MaxWidth="440" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <TextBlock Text="允许多实例播放" FontSize="15" VerticalAlignment="Center" />
+                <ToggleSwitch x:Name="MultipleInstancesSwitch" Grid.Column="1" IsChecked="{Binding AllowMultipleInstances, Mode=TwoWay}"
+                              OnContent="开" OffContent="关" AutomationProperties.Name="允许多实例播放" />
+              </Grid>
+              <TextBlock Text="关闭时重复启动会使用已有窗口；开启后每次启动独立窗口。更改影响之后的启动。"
+                         Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" MaxWidth="440" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                <TextBlock Text="文件格式关联" VerticalAlignment="Center" />
+                <ToggleSwitch x:Name="FileAssociationsSwitch" Grid.Column="1"
+                              IsChecked="{Binding FileAssociationsEnabled, Mode=OneWay}"
+                              IsEnabled="{Binding !AssociationsBusy}" OnContent="开" OffContent="关"
+                              AutomationProperties.Name="文件格式关联" />
+              </Grid>
+              <TextBlock Text="{Binding AssociationHint}" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}" />
+              <TextBlock Text="{Binding AssociationStatus}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedTextBrush}" />
+              <TextBlock Text="设置会自动保存。" FontSize="12" Foreground="{DynamicResource MutedTextBrush}" />
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </ContentControl>
+</Window>

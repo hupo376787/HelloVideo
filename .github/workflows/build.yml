@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 30
     env:
       RUNTIME: ${{ matrix.rid }}
-      VERSION: ${{ github.ref_name }}
+      RELEASE_TAG: ${{ github.ref_name }}
     strategy:
       fail-fast: false
       matrix:
@@ -71,7 +71,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path dist -Force | Out-Null
-          $versionName = $env:VERSION -replace '[^A-Za-z0-9._-]', '-'
+          $versionName = $env:RELEASE_TAG -replace '[^A-Za-z0-9._-]', '-'
           Compress-Archive -Path "HelloVideo/publish/$env:RUNTIME/*" -DestinationPath "dist/HelloVideo-$versionName-$env:RUNTIME.zip" -CompressionLevel Optimal
 
       - name: Package Linux or macOS application
@@ -80,7 +80,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          version_name="${VERSION//[^a-zA-Z0-9._-]/-}"
+          version_name="${RELEASE_TAG//[^a-zA-Z0-9._-]/-}"
           if [[ "$RUNNER_OS" == "macOS" ]]; then
             tar -czf "dist/HelloVideo-$version_name-$RUNTIME.tar.gz" -C HelloVideo/publish "HelloVideo-$RUNTIME.app"
           else
@@ -116,7 +116,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          VERSION: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           shopt -s nullglob
@@ -125,13 +125,13 @@ jobs:
             echo "Expected four platform packages; found ${#packages[@]}." >&2
             exit 1
           fi
-          if is_draft=$(gh release view "$VERSION" --json isDraft --jq '.isDraft' 2>/dev/null); then
+          if is_draft=$(gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft' 2>/dev/null); then
             if [[ "$is_draft" == "false" ]]; then
-              echo "Release $VERSION is already published; leaving its assets unchanged."
+              echo "Release $RELEASE_TAG is already published; leaving its assets unchanged."
               exit 0
             fi
           else
-            gh release create "$VERSION" --verify-tag --draft --title "HelloVideo $VERSION" --generate-notes
+            gh release create "$RELEASE_TAG" --verify-tag --draft --title "HelloVideo $RELEASE_TAG" --generate-notes
           fi
-          gh release upload "$VERSION" "${packages[@]}" --clobber
-          gh release edit "$VERSION" --draft=false
+          gh release upload "$RELEASE_TAG" "${packages[@]}" --clobber
+          gh release edit "$RELEASE_TAG" --draft=false

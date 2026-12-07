@@ -1,4 +1,4 @@
-name: Build HelloVideo versions
+name: Build and release HelloVideo versions
 
 on:
   push:
@@ -10,11 +10,18 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     name: Build ${{ matrix.rid }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    env:
+      RUNTIME: ${{ matrix.rid }}
+      VERSION: ${{ github.ref_name }}
     strategy:
       fail-fast: false
       matrix:
@@ -38,13 +45,82 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      - name: Publish the application
-        run: dotnet publish HelloVideo/HelloVideo.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true --output artifacts/${{ matrix.rid }}
+      - name: Publish Windows application
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./HelloVideo/scripts/publish-windows.ps1 -Runtime $env:RUNTIME
+
+      - name: Publish Linux or macOS application
+        if: runner.os != 'Windows'
+        shell: bash
+        run: sh HelloVideo/scripts/publish-unix.sh "$RUNTIME"
+
+      - name: Package Windows application
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          $versionName = $env:VERSION -replace '[^A-Za-z0-9._-]', '-'
+          Compress-Archive -Path "HelloVideo/publish/$env:RUNTIME/*" -DestinationPath "dist/HelloVideo-$versionName-$env:RUNTIME.zip" -CompressionLevel Optimal
+
+      - name: Package Linux or macOS application
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          version_name="${VERSION//[^a-zA-Z0-9._-]/-}"
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            tar -czf "dist/HelloVideo-$version_name-$RUNTIME.tar.gz" -C HelloVideo/publish "HelloVideo-$RUNTIME.app"
+          else
+            tar -czf "dist/HelloVideo-$version_name-$RUNTIME.tar.gz" -C HelloVideo/publish "$RUNTIME"
+          fi
 
       - name: Upload the build
         uses: actions/upload-artifact@v7
         with:
-          name: HelloVideo-${{ github.ref_name }}-${{ matrix.rid }}
-          path: artifacts/${{ matrix.rid }}/
+          name: HelloVideo-${{ matrix.rid }}
+          path: dist/*
           if-no-files-found: error
           retention-days: 30
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/V') || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Download all platform packages
+        uses: actions/download-artifact@v8
+        with:
+          pattern: HelloVideo-*
+          path: dist
+          merge-multiple: true
+
+      - name: Create release, upload packages and publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          packages=(dist/*.zip dist/*.tar.gz)
+          if [[ ${#packages[@]} -ne 4 ]]; then
+            echo "Expected four platform packages; found ${#packages[@]}." >&2
+            exit 1
+          fi
+          if is_draft=$(gh release view "$VERSION" --json isDraft --jq '.isDraft' 2>/dev/null); then
+            if [[ "$is_draft" == "false" ]]; then
+              echo "Release $VERSION is already published; leaving its assets unchanged."
+              exit 0
+            fi
+          else
+            gh release create "$VERSION" --verify-tag --draft --title "HelloVideo $VERSION" --generate-notes
+          fi
+          gh release upload "$VERSION" "${packages[@]}" --clobber
+          gh release edit "$VERSION" --draft=false

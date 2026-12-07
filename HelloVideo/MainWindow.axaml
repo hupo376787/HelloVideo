@@ -13,15 +13,15 @@
         MinWidth="300"
         MinHeight="200"
         SystemDecorations="None"
-        TransparencyLevelHint="None"
+        TransparencyLevelHint="AcrylicBlur,Blur,Transparent"
         TransparencyBackgroundFallback="{DynamicResource WindowBrush}"
-        Background="{DynamicResource EmptyCanvasBrush}"
+        Background="Transparent"
         Foreground="{DynamicResource TextBrush}"
         Title="{Binding WindowTitle}"
         Icon="/Assets/HelloVideo.png"
         DragDrop.AllowDrop="True">
 
-  <Grid x:Name="PlayerRoot" Background="{DynamicResource EmptyCanvasBrush}">
+  <Grid x:Name="PlayerRoot" Background="Transparent">
       <Grid x:Name="VideoOverlay" ColumnDefinitions="*,Auto"
             Background="#01000000"
             DragDrop.AllowDrop="True"
@@ -42,10 +42,10 @@
           </ContextMenu>
         </Grid.ContextMenu>
 
-        <!-- At startup there is no native video surface. This canvas paints
-             the empty scene directly in the main window from its first frame. -->
-        <Border x:Name="EmptyCanvas" Grid.ColumnSpan="2" Background="{DynamicResource EmptyCanvasBrush}"
-                IsVisible="{Binding IsEmpty}" IsHitTestVisible="False" />
+        <!-- Share the settings window's acrylic material while the home scene
+             lives in the main window, without creating a native video surface. -->
+        <ContentControl x:Name="EmptyCanvas" Grid.ColumnSpan="2" Classes="glassPanel" CornerRadius="0"
+                        IsVisible="{Binding IsEmpty}" IsHitTestVisible="False" />
 
         <Viewbox x:Name="EmptyViewbox" Margin="16,52,16,80" MaxWidth="400" MaxHeight="300" StretchDirection="DownOnly">
         <StackPanel x:Name="EmptyState" IsVisible="{Binding IsEmpty}"

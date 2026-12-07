@@ -48,6 +48,14 @@ jobs:
       - name: Verify SDK and restore dependencies
         shell: pwsh
         run: |
+          # Select .NET 8 for this CI run without restricting local development.
+          @{
+            sdk = @{
+              version = '8.0.100'
+              rollForward = 'latestFeature'
+              allowPrerelease = $false
+            }
+          } | ConvertTo-Json | Set-Content -Path global.json -Encoding utf8
           $sdkVersion = dotnet --version
           if ($LASTEXITCODE -ne 0 -or $sdkVersion -notmatch '^8\.0\.') {
             throw "Expected .NET 8 SDK; selected $sdkVersion"

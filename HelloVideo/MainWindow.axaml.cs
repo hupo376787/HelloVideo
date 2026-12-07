@@ -7,6 +7,7 @@ using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Rendering;
+using Avalonia.Media;
 using HelloVideo.Infrastructure;
 using HelloVideo.Controls;
 using HelloVideo.Models;
@@ -102,6 +103,7 @@ public partial class MainWindow : Window
         var preferences = _preferences.Load();
         ApplyTheme(preferences.ThemeMode);
         InitializeComponent();
+        RenderOptions.SetTextRenderingMode(EmptyState, TextRenderingMode.Antialias);
         if (preferences.WindowPlacement is { } savedPlacement)
         {
             _windowPlacement = savedPlacement.FitToScreens(Screens.All
@@ -313,7 +315,8 @@ public partial class MainWindow : Window
     {
         if (_videoView is not null) return;
         // No native video host or detached video overlay exists during startup.
-        // The main window paints its theme-colored empty scene from frame one.
+        // The main window paints the frosted home scene from frame one.
+        TransparencyLevelHint = [WindowTransparencyLevel.None];
         PlayerRoot.Children.Remove(VideoOverlay);
         // Explicit video dimensions can briefly lag behind a mode change.
         // Anchor the overlay at the client origin rather than centering old bounds.
@@ -1380,6 +1383,8 @@ public partial class MainWindow : Window
             _surfaceCreationTask = null;
         }
         media?.Dispose();
+        if (!_isClosing)
+            TransparencyLevelHint = [WindowTransparencyLevel.AcrylicBlur, WindowTransparencyLevel.Blur, WindowTransparencyLevel.Transparent];
         WakeControls();
     }
 

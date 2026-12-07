@@ -3,7 +3,7 @@ A light weight video player.
 
 ## 版本发布
 
-构建使用仓库 `global.json` 指定的 .NET 8 SDK；本地编译也需安装 .NET 8 SDK。工作流会检查实际 SDK 版本，并单独输出依赖还原日志。
+云端构建会临时生成 `global.json`，固定使用 .NET 8 SDK，并检查实际版本、单独输出依赖还原日志。本地开发不固定 SDK，可使用已安装的兼容 SDK（例如 .NET 10）构建 .NET 8 项目。
 
 提交源码与 `.github/workflows/build.yml` 后，推送 `V*` 或 `v*` 标签即可自动构建并发布到 GitHub Releases，例如：
 

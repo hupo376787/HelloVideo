@@ -45,6 +45,17 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      - name: Verify SDK and restore dependencies
+        shell: pwsh
+        run: |
+          $sdkVersion = dotnet --version
+          if ($LASTEXITCODE -ne 0 -or $sdkVersion -notmatch '^8\.0\.') {
+            throw "Expected .NET 8 SDK; selected $sdkVersion"
+          }
+          dotnet --info
+          dotnet restore HelloVideo/HelloVideo.csproj --runtime $env:RUNTIME --verbosity normal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Publish Windows application
         if: runner.os == 'Windows'
         shell: pwsh
